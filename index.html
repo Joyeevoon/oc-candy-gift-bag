@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+  <title>可DIY 自推糖果礼品袋</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Ma+Shan+Zheng&family=Long+Cang&family=ZCOOL+KuaiLe&family=Zhi+Mang+Xing&family=Great+Vibes&family=Dancing+Script:wght@500;700&family=Pinyon+Script&display=swap" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    { "imports": { "three": "./lib/three.module.min.js", "three/addons/": "./lib/addons/" } }
+  </script>
+</head>
+<body>
+  <div id="bg"></div>
+  <div class="motes" aria-hidden="true"></div>
+
+  <main class="app">
+    <section class="stage-wrap">
+      <canvas id="stage"></canvas>
+
+      <header class="title">
+        <div class="t-script">Sweet Candy Gift Bag</div>
+        <h1>可DIY 自推糖果礼品袋</h1>
+        <div class="t-line"><i></i><b>✦</b><i></i></div>
+        <div class="t-name" id="nameShow"></div>
+      </header>
+
+      <aside class="rail">
+        <button class="ring" id="rShot"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg></span><em>拍照</em></button>
+        <button class="ring" id="rSpin"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4"/></svg></span><em>360°</em></button>
+        <button class="ring" id="rFront"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></span><em>正面</em></button>
+        <button class="ring on" id="rSound"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg></span><em>声音</em></button>
+      </aside>
+
+      <div class="hint" id="hint">戳戳角色 · 按住糖果捏一捏 · 拖动空白处 360° 旋转</div>
+      <div class="bubble" id="bubble"></div>
+      <div class="toast" id="toast"></div>
+      <div class="loading" id="loading">
+        <div class="ld-card">
+          <i class="ld-sp s1">✦</i><i class="ld-sp s2">✧</i><i class="ld-sp s3">✦</i>
+          <div class="ld-hero"><img src="assets/oc-columbina.webp" alt="" /></div>
+          <div class="ld-title">可DIY 自推糖果礼品袋</div>
+          <div class="ld-en">Sweet Candy Gift Bag</div>
+          <div class="ld-step" id="ldStep">正在请出哥伦比娅…</div>
+          <div class="ld-bar"><i id="ldFill"></i></div>
+          <div class="ld-row"><span class="ld-tip" id="ldTip">小提示：爆爆珠按久一点会爆开哦</span><b id="ldPct">0%</b></div>
+          <div class="ld-err" id="ldErr" hidden>
+            <p id="ldErrMsg"></p>
+            <button class="cta small" id="ldRetry"><span>重新加载</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="dock">
+      <nav class="steps" id="steps">
+        <button data-step="char" class="on"><i>Ⅰ</i><b>角色</b><em>Character</em></button>
+        <button data-step="bag"><i>Ⅱ</i><b>糖果袋</b><em>Candy Bag</em></button>
+        <button data-step="candy"><i>Ⅲ</i><b>装糖果</b><em>Sweets</em></button>
+        <button data-step="card"><i>Ⅳ</i><b>手写卡</b><em>Little Card</em></button>
+        <button data-step="seal"><i>Ⅴ</i><b>蝴蝶结</b><em>Ribbon</em></button>
+        <button data-step="final"><i>Ⅵ</i><b>成品</b><em>Finale</em></button>
+      </nav>
+
+      <div class="panel">
+        <!-- 1 character -->
+        <div class="pane on" data-pane="char">
+          <h3 class="ph"><b>选择袋中的角色</b><em>Who's in the bag</em></h3>
+          <div class="charlist" id="charList"></div>
+          <h3 class="ph"><b>我的角色</b><em>My sweeties</em><button class="mini-btn" id="btnSaveWork">＋ 保存当前作品</button></h3>
+          <div class="editing" id="editingBar" hidden><span id="editingText"></span><button class="mini-btn plain" id="btnSaveAs">另存一份</button></div>
+          <div class="charlist" id="myList"></div>
+          <label class="check"><input type="checkbox" id="autoMatch" checked /><span></span>换角色 / 上传时按角色主体颜色自动配袋子</label>
+          <p class="note">11 位角色可换，左右滑动挑选；也支持上传相册里的自推立绘，会自动抠图，也可以手动修边～ 角色会整个装进袋子里（连帽子、翅膀、头饰也在里面），袋子、气泡框、界面和背景都会跟着角色主色变色。</p>
+        </div>
+
+        <!-- 2 bag -->
+        <div class="pane" data-pane="bag">
+          <h3 class="ph"><b>智能配色</b><em>Matched to your OC</em></h3>
+          <div class="sw-row" id="bagMatch"></div>
+          <h3 class="ph"><b>浅色纯色</b><em>Pastel ×12</em></h3>
+          <div class="sw-grid" id="bagSolid"></div>
+          <h3 class="ph"><b>双色渐变</b><em>Gradient ×6</em></h3>
+          <div class="sw-grid" id="bagGrad"></div>
+          <h3 class="ph"><b>自定义颜色</b><em>Your own</em></h3>
+          <div class="custom">
+            <div class="seg" id="bagMode"><button data-m="solid" class="on">纯色</button><button data-m="grad">渐变</button></div>
+            <label class="cpick"><input type="color" id="bagC1" value="#FFEFA8" /><span>底部</span></label>
+            <label class="cpick" id="bagC2wrap"><input type="color" id="bagC2" value="#F5C98A" /><span>顶部</span></label>
+          </div>
+        </div>
+
+        <!-- 3 candy -->
+        <div class="pane" data-pane="candy">
+          <div class="cats" id="cats"></div>
+          <div class="cat-head"><b id="catName"></b><em id="catEn"></em><span class="count" id="candyCount">已装 0 颗</span></div>
+          <div class="cgrid" id="candyGrid"></div>
+          <div class="row-btns">
+            <button class="ghost-btn" id="btnRandom">✦ 随机抓一把</button>
+            <button class="ghost-btn" id="btnUndo" disabled>↶ 撤回上一步</button>
+            <button class="ghost-btn" id="btnClear">清空糖果</button>
+          </div>
+          <p class="note">共 9 类糖果，上面分类都可以点。点一下放进袋子，点 <b>−</b> 拿出来。袋子里的糖都能捏扁回弹，爆爆珠捏久一点会爆开！</p>
+        </div>
+
+        <!-- 4 card -->
+        <div class="pane" data-pane="card">
+          <div class="seg wide" id="cardOn"><button data-v="0" class="on">不放卡片</button><button data-v="1">放一张手写卡</button></div>
+          <div id="cardForm" class="dim">
+            <h3 class="ph"><b>卡片颜色</b><em>Paper ×7</em></h3>
+            <div class="sw-row" id="cardColors"></div>
+            <h3 class="ph"><b>写点什么</b><em>Message</em></h3>
+            <textarea id="cardText" maxlength="60" rows="2" placeholder="愿你每天都甜甜的"></textarea>
+            <input id="cardAuthor" maxlength="16" placeholder="作者署名（例如：小甜糖）" />
+            <h3 class="ph"><b>手写艺术字</b><em>Handwriting</em></h3>
+            <div class="fonts" id="cardFonts"></div>
+            <div class="seg" id="cardSide"><button data-v="right" class="on">放在右前方</button><button data-v="left">放在左前方</button></div>
+          </div>
+        </div>
+
+        <!-- 5 seal -->
+        <div class="pane" data-pane="seal">
+          <h3 class="ph"><b>蝴蝶结颜色</b><em>Ribbon ×12</em></h3>
+          <div class="sw-grid bow" id="bowGrid"></div>
+          <div class="custom">
+            <label class="cpick"><input type="color" id="bowC" value="#F5D77A" /><span>自定义蝴蝶结颜色</span></label>
+          </div>
+          <button class="cta" id="btnSeal"><span>系上蝴蝶结 · 封口</span></button>
+        </div>
+
+        <!-- 6 final -->
+        <div class="pane" data-pane="final">
+          <h3 class="ph"><b>角色名字</b><em>Name your sweetie</em></h3>
+          <input id="charName" maxlength="14" placeholder="给 TA 取个名字吧" />
+          <h3 class="ph"><b>页面背景</b><em>Backdrop</em></h3>
+          <div class="seg wide" id="bgTabs"><button data-t="dots" class="on">双色波点</button><button data-t="solid">纯色</button><button data-t="grad">渐变</button><button data-t="stripe">条纹</button><button data-t="photo">相册</button></div>
+          <div class="sw-grid bgs" id="bgGrid"></div>
+          <div class="row-btns three">
+            <button class="cta small" id="btnPhoto"><span>拍照保存</span></button>
+            <button class="ghost-btn" id="btnSaveWork2">保存到我的角色</button>
+            <button class="ghost-btn" id="btnNew">新做一袋</button>
+          </div>
+        </div>
+      </div>
+
+      <footer class="foot">
+        <button class="nav-btn" id="prevStep">‹ 上一步</button>
+        <button class="nav-btn next" id="nextStep">下一步 ›</button>
+      </footer>
+    </section>
+  </main>
+
+  <input type="file" id="fileChar" accept="image/*" hidden />
+  <input type="file" id="fileBg" accept="image/*" hidden />
+
+  <!-- cut-out editor -->
+  <div class="modal" id="cutout">
+    <div class="sheet co">
+      <h3 class="ph center"><b>抠图调整</b><em>Cut-out Studio</em></h3>
+      <div class="co-view"><canvas id="coView"></canvas><i id="coCursor"></i><div class="co-busy"><div class="spin"></div></div></div>
+      <p class="co-status" id="coStatus"></p>
+      <div class="co-tools">
+        <button id="coAI" class="chip gold">✦ AI 智能抠图</button>
+        <button id="coFlat" class="chip">纯色背景抠图</button>
+        <button data-tool="wand" class="chip">魔棒去色块</button>
+        <button data-tool="erase" class="chip on">橡皮擦</button>
+        <button data-tool="restore" class="chip">恢复笔</button>
+        <button id="coGhost" class="chip">显示被抠掉的</button>
+        <button id="coUndo" class="chip">撤销</button>
+        <button id="coReset" class="chip">还原原图</button>
+      </div>
+      <div class="co-sliders">
+        <label>笔刷大小<input type="range" id="coBrush" min="4" max="80" value="26" /></label>
+        <label>魔棒/纯色容差<input type="range" id="coTol" min="4" max="90" value="26" /></label>
+        <label>边缘收缩<input type="range" id="coShrink" min="0" max="6" value="1" /></label>
+        <label>边缘柔化<input type="range" id="coFeather" min="0" max="5" value="1" /></label>
+        <label class="check"><input type="checkbox" id="coRim" checked /><span></span>加白色贴纸描边</label>
+      </div>
+      <div class="row-btns">
+        <button class="ghost-btn" id="coCancel">取消</button>
+        <button class="cta small" id="coOk"><span>装进袋子</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- photo -->
+  <div class="modal" id="photo">
+    <div class="sheet photo-sheet">
+      <button class="x-btn" data-close aria-label="关闭">×</button>
+      <h3 class="ph center"><b>拍好啦</b><em>Say cheese</em></h3>
+      <div class="photo-frame"><img id="photoImg" alt="成品照片" /></div>
+      <p class="note center" id="photoNote">手机上可长按图片「保存到相册」</p>
+      <div class="photo-btns">
+        <button class="cta small" id="photoSave"><span>保存图片</span></button>
+        <button class="cta small" id="photoShare"><span>分享</span></button>
+      </div>
+      <div class="follow-card" id="photoFollow" hidden>
+        <img class="fc-av" src="assets/author.webp" alt="布丁" />
+        <div class="fc-t"><b>关注布丁</b><em>持续更新好玩的游戏</em></div>
+        <button class="fc-btn" id="photoFollowBtn">关注</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- follow gift -->
+  <div class="modal" id="gift">
+    <div class="sheet gift-sheet">
+      <button class="x-btn" id="giftClose" aria-label="关闭">×</button>
+      <div class="gift-top">
+        <div class="gift-av"><img src="assets/author.webp" alt="布丁" /><i>✦</i></div>
+        <div class="gift-who"><b>布丁</b><em>持续更新好玩的游戏</em></div>
+      </div>
+      <div class="gift-title"><span>游戏资源礼包</span></div>
+      <p class="gift-lead" id="giftLead">关注作者，立即领取全部角色和装饰</p>
+      <ul class="gift-list" id="giftList"></ul>
+      <button class="cta gift-go" id="giftFollow"><span>关注布丁 · 领取礼包</span></button>
+      <button class="gift-later" id="giftLater">先逛逛</button>
+    </div>
+  </div>
+
+  <script src="js/boot.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
